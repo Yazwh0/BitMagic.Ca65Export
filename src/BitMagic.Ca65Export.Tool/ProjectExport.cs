@@ -17,8 +17,9 @@ internal static class ProjectExport
         var folder = Path.GetDirectoryName(projectPath)!;
 
         var project = X16DebugProject.Load(projectPath, folder);
-        var snapshot = ProjectBuilderFactory.TryBuildUnits(project, folder, new ConsoleLogger())
-            ?? throw new Ca65ExportException("The project didn't build.");
+        var logger = new BuildLogger();
+        var snapshot = ProjectBuilderFactory.TryBuildUnits(project, folder, logger)
+            ?? throw new Ca65ExportException($"The project didn't build:\n{logger.Text.TrimEnd()}");
 
         var units = snapshot.Units;
         var unit = sourceFile == null ?
@@ -58,11 +59,16 @@ internal static class ProjectExport
     private static bool SamePath(string a, string b) =>
         string.Equals(Path.GetFullPath(a).Replace('\\', '/'), b.Replace('\\', '/'), StringComparison.OrdinalIgnoreCase);
 
-    private class ConsoleLogger : IEmulatorLogger
+    // Keeps what the build says, to show if it fails.
+    private class BuildLogger : IEmulatorLogger
     {
-        public void Log(string message) { }
-        public void LogLine(string message) { }
-        public void LogError(string message) => Console.Error.WriteLine(message);
-        public void LogError(string message, ISourceFile source, int lineNumber) => Console.Error.WriteLine($"{source.Path}({lineNumber}): {message}");
+        private readonly System.Text.StringBuilder _text = new();
+
+        public string Text => _text.ToString();
+
+        public void Log(string message) => _text.Append(message);
+        public void LogLine(string message) => _text.AppendLine(message);
+        public void LogError(string message) => _text.AppendLine(message);
+        public void LogError(string message, ISourceFile source, int lineNumber) => _text.AppendLine($"{source.Path}({lineNumber}): {message}");
     }
 }

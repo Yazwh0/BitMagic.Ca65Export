@@ -18,7 +18,7 @@
     <BitMagicRoot Condition="'$(BitMagicRoot)' == ''">$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', 'BitMagic'))</BitMagicRoot>
     <UseLocalBitMagic Condition="'$(UseLocalBitMagic)' == '' and Exists('$(BitMagicRoot)BitMagic.X16Compiler\BitMagic.Compiler\BitMagic.Compiler.csproj')">true</UseLocalBitMagic>
     <UseLocalBitMagic Condition="'$(UseLocalBitMagic)' == ''">false</UseLocalBitMagic>
-    <BitMagicPackageVersion Condition="'$(BitMagicPackageVersion)' == ''">0.1.111</BitMagicPackageVersion>
+    <BitMagicPackageVersion Condition="'$(BitMagicPackageVersion)' == ''">0.1.137</BitMagicPackageVersion>
   </PropertyGroup>
 
   <PropertyGroup>
