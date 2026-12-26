@@ -2,6 +2,8 @@
 
 Turns a [BitMagic](https://bitmagic.org) library into ca65 source, so ca65 and cc65 projects can link it.
 
+The documentation is on bitmagic.org: [Exporting BitMagic Libraries](https://bitmagic.org/ca65/export), with a [worked example](https://bitmagic.org/ca65/using-an-export).
+
 ## How it works
 
 You write a small BitMagic project, a harness, that imports the library, chooses its settings in C# as an app would, and adds the routines ca65 code will call. `bmca65` builds it, C# included, then compiles the result once as it is and again with each segment moved. Every byte that moves with a segment is an address in it, so it's written as that segment's start plus an offset, and ld65 can put the segment anywhere. Everything else is written as the value BitMagic worked out:
@@ -50,7 +52,7 @@ With cc65's own segment names (`CODE`, `RODATA`, `DATA`, `BSS`, `ZEROPAGE`) the 
 
 ## Building
 
-It builds against a BitMagic checkout at `../BitMagic` if there is one, otherwise the published NuGet packages. See `Directory.Build.user.props.example`. The command line needs the x64 build, as BitMagic's debugger (which builds the project) brings the emulator with it:
+It builds against the published NuGet packages, or against a BitMagic checkout at `../BitMagic` if there is one. A checkout needs its emulator core and `zimodem_host.dll` built first (see BitMagic's build steps). See `Directory.Build.user.props.example`. The command line needs the x64 build, as BitMagic's debugger (which builds the project) brings the emulator with it:
 
 ```sh
 dotnet build src/BitMagic.Ca65Export.Tool -c Release -p:Platform=x64
