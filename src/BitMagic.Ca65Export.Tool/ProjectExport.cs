@@ -10,7 +10,7 @@ namespace BitMagic.Ca65Export.Tool;
 /// </summary>
 internal static class ProjectExport
 {
-    public static async Task<(string Text, IReadOnlyList<Ca65Exporter.SegmentImage> Images)> Export(string projectFile, string? sourceFile, IReadOnlyList<Ca65Exporter.SegmentMap> segments,
+    public static async Task<(string Text, IReadOnlyList<Ca65Exporter.SegmentImage> Images)> Export(string projectFile, string? sourceFile, string pathBase, IReadOnlyList<Ca65Exporter.SegmentMap> segments,
         IReadOnlyList<Ca65Exporter.ExportName> exports)
     {
         var projectPath = Path.GetFullPath(projectFile);
@@ -28,7 +28,7 @@ internal static class ProjectExport
 
         var generated = unit.Generated;
         if (generated == null)
-            return await Run(new Ca65Exporter(unit.SourcePath, File.ReadAllText(unit.SourcePath), segments, exports));
+            return await Run(new Ca65Exporter(unit.SourcePath, File.ReadAllText(unit.SourcePath), segments, exports), pathBase);
 
         // what the template engine made, with each line traced back to the file and line it came from
         var source = string.Join("\n", generated.Content);
@@ -45,11 +45,12 @@ internal static class ProjectExport
         }
 
         var generatedName = Path.ChangeExtension(unit.SourcePath, ".generated.bmasm");
-        return await Run(new Ca65Exporter(generatedName, source, segments, exports, Map));
+        return await Run(new Ca65Exporter(generatedName, source, segments, exports, Map), pathBase);
     }
 
-    public static async Task<(string Text, IReadOnlyList<Ca65Exporter.SegmentImage> Images)> Run(Ca65Exporter exporter)
+    public static async Task<(string Text, IReadOnlyList<Ca65Exporter.SegmentImage> Images)> Run(Ca65Exporter exporter, string pathBase)
     {
+        exporter.PathBase = pathBase;
         var text = await exporter.Write();
         return (text, exporter.Images);
     }

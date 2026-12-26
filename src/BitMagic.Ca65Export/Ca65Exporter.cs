@@ -32,6 +32,11 @@ public class Ca65Exporter
     // where a line of the source (1 based) came from, eg the original .bmasm a template generated it from
     private readonly Func<int, (string File, int Line)?>? _lineMap;
 
+    /// <summary>
+    /// The folder the line info's paths are relative to, usually where the .s is written. Null for paths as they are.
+    /// </summary>
+    public string? PathBase { get; set; }
+
     /// <param name="lineMap">Where a line of <paramref name="source"/> (1 based) came from, for the line info. Null, or
     /// a null for a line, puts the line info on <paramref name="sourceName"/> itself.</param>
     public Ca65Exporter(string sourceName, string source, IReadOnlyList<SegmentMap> segments, IReadOnlyList<ExportName> exports,
@@ -220,7 +225,9 @@ public class Ca65Exporter
 
         private static string Symbol(SegmentMap map) => $"__bm_{map.Name}";
 
-        private static string Slashes(string path) => path.Replace("\\", "/");
+        // a path for the line info: relative to PathBase if there is one, with / as ca65 and the debug info expect
+        private string DbgPath(string path) =>
+            (_exporter.PathBase != null && Path.IsPathRooted(path) ? Path.GetRelativePath(_exporter.PathBase, path) : path).Replace("\\", "/");
 
         // the segments cc65's own configs have, eg cx16.cfg and cx16-asm.cfg
         private static readonly HashSet<string> _stockSegments = new(StringComparer.Ordinal) { "CODE", "RODATA", "DATA", "BSS", "ZEROPAGE", "ONCE", "LOWCODE" };
@@ -287,7 +294,7 @@ public class Ca65Exporter
                 var file = new FileInfo(path);
                 var size = file.Exists ? file.Length : 0;
                 var modified = file.Exists ? new DateTimeOffset(file.LastWriteTimeUtc).ToUnixTimeSeconds() : 0;
-                sb.AppendLine($".dbg file, \"{Slashes(path)}\", {size}, {modified}");
+                sb.AppendLine($".dbg file, \"{DbgPath(path)}\", {size}, {modified}");
             }
             sb.AppendLine();
 
@@ -371,7 +378,7 @@ public class Ca65Exporter
                     sb.AppendLine($"{Label(address)}:");
 
                 var (sourceFile, sourceLine) = Location(lineNumber);
-                sb.AppendLine($"    .dbg line, \"{Slashes(sourceFile)}\", {sourceLine}");
+                sb.AppendLine($"    .dbg line, \"{DbgPath(sourceFile)}\", {sourceLine}");
 
                 var text = data switch
                 {

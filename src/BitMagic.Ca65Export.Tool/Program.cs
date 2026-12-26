@@ -78,9 +78,11 @@ for (var i = 2; i < args.Length; i++)
 
 try
 {
+    // the line info's paths are relative to the .s, so it can move with the files it refers to
+    var pathBase = Path.GetDirectoryName(Path.GetFullPath(output))!;
     var (text, images) = input.EndsWith(".json", StringComparison.OrdinalIgnoreCase) ?
-        await ProjectExport.Export(input, file, segments, exports) :
-        await ProjectExport.Run(new Ca65Exporter(Path.GetFullPath(input), File.ReadAllText(input), segments, exports));
+        await ProjectExport.Export(input, file, pathBase, segments, exports) :
+        await ProjectExport.Run(new Ca65Exporter(Path.GetFullPath(input), File.ReadAllText(input), segments, exports), pathBase);
 
     File.WriteAllText(output, text);
     Console.WriteLine($"Wrote {output}.");
