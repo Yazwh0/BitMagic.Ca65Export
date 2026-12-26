@@ -1,0 +1,39 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <!-- Your own settings for this machine, eg UseLocalBitMagic or BitMagicRoot. Not in git. -->
+  <Import Project="$(MSBuildThisFileDirectory)Directory.Build.user.props" Condition="Exists('$(MSBuildThisFileDirectory)Directory.Build.user.props')" />
+
+  <PropertyGroup>
+    <!--
+      true: reference the BitMagic compiler from a checkout (BitMagicRoot, ../BitMagic by default).
+      false: use the published NuGet package instead, at BitMagicPackageVersion.
+      Left unset it's true if there's a checkout there and false if not (eg in CI).
+    -->
+    <BitMagicRoot Condition="'$(BitMagicRoot)' == ''">$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', 'BitMagic'))</BitMagicRoot>
+    <UseLocalBitMagic Condition="'$(UseLocalBitMagic)' == '' and Exists('$(BitMagicRoot)BitMagic.X16Compiler\BitMagic.Compiler\BitMagic.Compiler.csproj')">true</UseLocalBitMagic>
+    <UseLocalBitMagic Condition="'$(UseLocalBitMagic)' == ''">false</UseLocalBitMagic>
+    <BitMagicPackageVersion Condition="'$(BitMagicPackageVersion)' == ''">0.1.111</BitMagicPackageVersion>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Version Condition="'$(Version)' == ''">0.1.0</Version>
+    <Authors>Yazwh0</Authors>
+    <Company>BitMagic</Company>
+    <PackageProjectUrl>https://bitmagic.org</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Yazwh0/BitMagic.Ca65Export</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>commander-x16;x16;6502;bitmagic;ca65;cc65</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)artifacts\packages</PackageOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(IsPackable)' != 'false'">
+    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+</Project>

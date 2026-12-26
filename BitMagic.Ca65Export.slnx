@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BitMagic.Ca65Export.Tool/BitMagic.Ca65Export.Tool.csproj" />
+    <Project Path="src/BitMagic.Ca65Export/BitMagic.Ca65Export.csproj" />
+  </Folder>
+  <Project Path="../BitMagic/BitMagic.Libraries/BitMagic.Common/BitMagic.Common.csproj" />
+  <Project Path="../BitMagic/BitMagic.X16Compiler/BitMagic.Compiler.Cpu/BitMagic.Compiler.Cpu.csproj" />
+  <Project Path="../BitMagic/BitMagic.X16Compiler/BitMagic.Compiler/BitMagic.Compiler.csproj" />
+  <Project Path="../BitMagic/BitMagic.X16Compiler/BitMagic.Cpu/BitMagic.Cpu.csproj" />
+  <Project Path="../BitMagic/BitMagic.X16Compiler/BitMagic.Machines/BitMagic.Machines.csproj" />
+</Solution>

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>bmca65</AssemblyName>
+    <Description>Command line for BitMagic.Ca65Export.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BitMagic.Ca65Export\BitMagic.Ca65Export.csproj" />
+  </ItemGroup>
+
+</Project>

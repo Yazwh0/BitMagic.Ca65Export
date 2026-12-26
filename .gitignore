@@ -1,0 +1,22 @@
+bin/
+obj/
+TestResults/
+.vs/
+*.user
+node_modules/
+out/
+*.vsix
+vscode/debugmode/
+artifacts/
+Directory.Build.user.props
+
+# written by BitMagic during a debug session
+bitmagic-debug-session.json
+vscode/tool/
+
+# ca65 and ld65 output
+*.o
+*.dbg
+*.lbl
+*.prg
+*.PRG

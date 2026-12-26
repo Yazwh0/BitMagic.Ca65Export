@@ -1,0 +1,10 @@
+<Project>
+  <!-- GPL-3.0, the same as BitMagic: the licence text ships in each package. -->
+  <PropertyGroup Condition="'$(PackageLicenseExpression)' == ''">
+    <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(PackageLicenseExpression)' == '' and '$(IsPackable)' != 'false'">
+    <None Include="$(MSBuildThisFileDirectory)LICENSE.txt" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+</Project>

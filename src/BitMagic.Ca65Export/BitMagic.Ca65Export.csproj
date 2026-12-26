@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Turns a BitMagic library into ca65 source, for linking into ca65 and cc65 projects.</Description>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(UseLocalBitMagic)' == 'true'">
+    <ProjectReference Include="$(BitMagicRoot)BitMagic.X16Compiler\BitMagic.Compiler\BitMagic.Compiler.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalBitMagic)' != 'true'">
+    <PackageReference Include="BitMagic.Compiler" Version="$(BitMagicPackageVersion)" />
+  </ItemGroup>
+
+</Project>
