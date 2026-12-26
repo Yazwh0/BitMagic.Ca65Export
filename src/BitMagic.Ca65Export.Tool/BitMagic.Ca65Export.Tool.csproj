@@ -24,13 +24,7 @@
          (EmulatorCore, zimodem_host), which the debugger loads when it builds, and the template engine its library
          folder (BM.bmasm and the rest), which bmasm files import from -->
     <PackageReference Include="BitMagic.X16Emulator" Version="$(BitMagicPackageVersion)" />
-    <PackageReference Include="BitMagic.TemplateEngine.Compiler" Version="$(BitMagicPackageVersion)" GeneratePathProperty="true" />
-  </ItemGroup>
-
-  <!-- The template engine package has its library folder, but doesn't mark it to be copied to the output, so copy it
-       from the package. The searched name is "library"; Windows doesn't mind the case. -->
-  <ItemGroup Condition="'$(UseLocalBitMagic)' != 'true'">
-    <None Include="$(PkgBitMagic_TemplateEngine_Compiler)\contentFiles\any\net10.0\Library\**" LinkBase="Library" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="BitMagic.TemplateEngine.Compiler" Version="$(BitMagicPackageVersion)" />
   </ItemGroup>
 
 </Project>
