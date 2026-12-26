@@ -3,11 +3,23 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>bmca65</AssemblyName>
-    <Description>Command line for BitMagic.Ca65Export.</Description>
+    <!-- the debugger pulls in the emulator, which is x64 only -->
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <Description>Command line for BitMagic.Ca65Export: builds a BitMagic project and exports one of its files to ca65.</Description>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\BitMagic.Ca65Export\BitMagic.Ca65Export.csproj" />
+  </ItemGroup>
+
+  <!-- the debugger's project builder, which runs the template engine the same way X16D does -->
+  <ItemGroup Condition="'$(UseLocalBitMagic)' == 'true'">
+    <ProjectReference Include="$(BitMagicRoot)BitMagic.X16Debugger\BitMagic.X16Debugger\BitMagic.X16Debugger.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalBitMagic)' != 'true'">
+    <PackageReference Include="BitMagic.X16Debugger" Version="$(BitMagicPackageVersion)" />
   </ItemGroup>
 
 </Project>

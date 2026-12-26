@@ -3,6 +3,9 @@
     <Project Path="src/BitMagic.Ca65Export.Tool/BitMagic.Ca65Export.Tool.csproj" />
     <Project Path="src/BitMagic.Ca65Export/BitMagic.Ca65Export.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BitMagic.Ca65Export.Tests/BitMagic.Ca65Export.Tests.csproj" />
+  </Folder>
   <Project Path="../BitMagic/BitMagic.Libraries/BitMagic.Common/BitMagic.Common.csproj" />
   <Project Path="../BitMagic/BitMagic.X16Compiler/BitMagic.Compiler.Cpu/BitMagic.Compiler.Cpu.csproj" />
   <Project Path="../BitMagic/BitMagic.X16Compiler/BitMagic.Compiler/BitMagic.Compiler.csproj" />
