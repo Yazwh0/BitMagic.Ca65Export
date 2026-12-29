@@ -406,12 +406,10 @@ public class Ca65Exporter
 
         private static string Bytes(IEnumerable<byte> bytes) => ".byte " + string.Join(", ", bytes.Select(b => $"${b:X2}"));
 
-        private static int? BranchTarget(Line line) => line.AccessMode switch
-        {
-            AccessMode.Relative => line.Address + 2 + (sbyte)line.Data[1],
-            AccessMode.ZerpPageRel => line.Address + 3 + (sbyte)line.Data[2],
-            _ => null
-        };
+        private static int? BranchTarget(Line line) =>
+            line.AccessMode == AccessMode.Relative ? line.Address + 2 + (sbyte)line.Data[1] :
+            line.AccessMode == AccessMode.ZerpPageRel ? line.Address + 3 + (sbyte)line.Data[2] :
+            null;
 
         private string Instruction(int lineNumber, Line line)
         {
@@ -419,24 +417,25 @@ public class Ca65Exporter
 
             string Operand(int bytes) => Value(lineNumber, line, 1, bytes);
 
-            return line.AccessMode switch
+            var mode = line.AccessMode;
+            return mode switch
             {
-                AccessMode.Implied => op,
-                AccessMode.Accumulator => $"{op} a",
-                AccessMode.Immediate => $"{op} #{ImmediateValue(lineNumber, line)}",
-                AccessMode.ZeroPage => $"{op} z:{Operand(1)}",
-                AccessMode.ZeroPageX => $"{op} z:{Operand(1)}, x",
-                AccessMode.ZeroPageY => $"{op} z:{Operand(1)}, y",
-                AccessMode.Absolute => $"{op} a:{Operand(2)}",
-                AccessMode.AbsoluteX => $"{op} a:{Operand(2)}, x",
-                AccessMode.AbsoluteY => $"{op} a:{Operand(2)}, y",
-                AccessMode.Indirect => $"{op} ({Operand(2)})",
-                AccessMode.IndAbsoluteX => $"{op} ({Operand(2)}, x)",
-                AccessMode.IndirectX => $"{op} ({Operand(1)}, x)",
-                AccessMode.IndirectY => $"{op} ({Operand(1)}), y",
-                AccessMode.ZeroPageIndirect => $"{op} ({Operand(1)})",
-                AccessMode.Relative => $"{op} {BranchLabel(lineNumber, line)}",
-                AccessMode.ZerpPageRel => $"{op} {Operand(1)}, {BranchLabel(lineNumber, line)}",
+                _ when mode == AccessMode.Implied => op,
+                _ when mode == AccessMode.Accumulator => $"{op} a",
+                _ when mode == AccessMode.Immediate => $"{op} #{ImmediateValue(lineNumber, line)}",
+                _ when mode == AccessMode.ZeroPage => $"{op} z:{Operand(1)}",
+                _ when mode == AccessMode.ZeroPageX => $"{op} z:{Operand(1)}, x",
+                _ when mode == AccessMode.ZeroPageY => $"{op} z:{Operand(1)}, y",
+                _ when mode == AccessMode.Absolute => $"{op} a:{Operand(2)}",
+                _ when mode == AccessMode.AbsoluteX => $"{op} a:{Operand(2)}, x",
+                _ when mode == AccessMode.AbsoluteY => $"{op} a:{Operand(2)}, y",
+                _ when mode == AccessMode.Indirect => $"{op} ({Operand(2)})",
+                _ when mode == AccessMode.IndAbsoluteX => $"{op} ({Operand(2)}, x)",
+                _ when mode == AccessMode.IndirectX => $"{op} ({Operand(1)}, x)",
+                _ when mode == AccessMode.IndirectY => $"{op} ({Operand(1)}), y",
+                _ when mode == AccessMode.ZeroPageIndirect => $"{op} ({Operand(1)})",
+                _ when mode == AccessMode.Relative => $"{op} {BranchLabel(lineNumber, line)}",
+                _ when mode == AccessMode.ZerpPageRel => $"{op} {Operand(1)}, {BranchLabel(lineNumber, line)}",
                 _ => throw new Ca65ExportException($"Line {lineNumber}: addressing mode {line.AccessMode} isn't handled.")
             };
         }
