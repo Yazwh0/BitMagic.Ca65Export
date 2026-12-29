@@ -1,0 +1,130 @@
+name: Build
+
+# Builds and tests on every push to main and every pull request, then installs the package on Windows and Linux and
+# exports a small project with it. A tag like v0.1.0 also publishes that version to NuGet.
+#
+# BitMagic comes from its NuGet packages here (there's no ../BitMagic checkout), at BitMagicPackageVersion
+# in Directory.Build.props.
+#
+# Publishing uses trusted publishing (OIDC), so the policy on nuget.org names this file. The only secret is NUGET_USER.
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      # v0.1.0 -> 0.1.0; anything else gets a build number, so the package is still usable
+      - name: Version
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF#refs/tags/v}"; else v="0.0.${{ github.run_number }}"; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Version $v"
+
+      # with cc65 the tests also link each export and compare it with BitMagic's build
+      - name: Install cc65
+        run: sudo apt-get update && sudo apt-get install -y cc65
+
+      - name: Unit tests
+        run: dotnet test tests/BitMagic.Ca65Export.Tests -c Release
+
+      - name: Pack
+        run: dotnet pack src/BitMagic.Ca65Export.Tool -c Release -p:Version=${{ steps.version.outputs.version }}
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget
+          path: artifacts/packages/*.nupkg
+          if-no-files-found: error
+
+  # the package as people get it: it has to bring the emulator's native DLLs and BitMagic's library folder with it
+  try-package:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download package
+        uses: actions/download-artifact@v4
+        with:
+          name: nuget
+          path: nuget
+
+      - name: Install cc65
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y cc65
+
+      - name: Install bmca65
+        run: dotnet tool install BitMagic.Ca65Export --version ${{ needs.build.outputs.version }} --tool-path tool --add-source ./nuget
+
+      # --verify needs cc65, which is only easy to install on Linux
+      - name: Export a project
+        working-directory: tests/smoke
+        run: |
+          ../../tool/bmca65 project.json smoke.s --segment ZP=ZEROPAGE --segment Bss=BSS --segment Code=CODE --export Main:square=square ${{ runner.os == 'Linux' && '--verify' || '' }}
+          cat smoke.s
+          grep -F 'square := __bm_Code' smoke.s
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, try-package]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write # OIDC, for trusted publishing
+    steps:
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download package
+        uses: actions/download-artifact@v4
+        with:
+          name: nuget
+          path: nuget
+
+      - name: NuGet login
+        uses: NuGet/login@v1
+        id: nuget-login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push to NuGet
+        run: dotnet nuget push "nuget/*.nupkg" --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }} -s https://api.nuget.org/v3/index.json --skip-duplicate

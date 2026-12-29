@@ -4,6 +4,16 @@ Turns a [BitMagic](https://bitmagic.org) library into ca65 source, so ca65 and c
 
 The documentation is on bitmagic.org: [Exporting BitMagic Libraries](https://bitmagic.org/ca65/export), with a [worked example](https://bitmagic.org/ca65/using-an-export).
 
+## Install
+
+`bmca65` is a .NET tool for x64 Windows and Linux, and needs the [.NET 10 SDK](https://dotnet.microsoft.com/download):
+
+```sh
+dotnet tool install -g BitMagic.Ca65Export
+```
+
+It doesn't update itself. To get a newer version, run `dotnet tool update -g BitMagic.Ca65Export`.
+
 ## How it works
 
 You write a small BitMagic project, a harness, that imports the library, chooses its settings in C# as an app would, and adds the routines ca65 code will call. `bmca65` builds it, C# included, then compiles the result once as it is and again with each segment moved. Every byte that moves with a segment is an address in it, so it's written as that segment's start plus an offset, and ld65 can put the segment anywhere. Everything else is written as the value BitMagic worked out:
@@ -60,3 +70,7 @@ dotnet test tests/BitMagic.Ca65Export.Tests
 ```
 
 The tests also link each export with ld65 and compare it with BitMagic's build, where cc65 is installed (`CC65_HOME` or the PATH).
+
+## Releasing
+
+Push a tag, eg `v0.1.0`, and [the workflow](https://github.com/Yazwh0/BitMagic.Ca65Export/blob/main/.github/workflows/workflow.yml) publishes that version to NuGet. The BitMagic version it uses is `BitMagicPackageVersion` in `Directory.Build.props`, so bump that first to pick up compiler fixes.
