@@ -2,6 +2,9 @@
 
   <PropertyGroup>
     <Description>Turns a BitMagic library into ca65 source, for linking into ca65 and cc65 projects.</Description>
+    <!-- not published: BitMagic.Ca65Export on NuGet is the tool, and two projects can't share an ID -->
+    <IsPackable>false</IsPackable>
+    <PackageId>BitMagic.Ca65Export.Library</PackageId>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(UseLocalBitMagic)' == 'true'">

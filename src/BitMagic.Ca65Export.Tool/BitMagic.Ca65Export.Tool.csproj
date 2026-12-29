@@ -7,6 +7,17 @@
     <Platforms>x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>
     <Description>Command line for BitMagic.Ca65Export: builds a BitMagic project and exports one of its files to ca65.</Description>
+
+    <!--
+      Published as a .NET tool, in one package for Windows and Linux. A package for each platform is hardly smaller,
+      and installs bmca65.cmd on Windows rather than an exe, which Git Bash and make can't find.
+    -->
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>bmca65</ToolCommandName>
+    <PackageId>BitMagic.Ca65Export</PackageId>
+    <Title>bmca65</Title>
+    <!-- run on whatever .NET is installed, if it's newer than the one built for -->
+    <RollForward>LatestMajor</RollForward>
   </PropertyGroup>
 
   <ItemGroup>
@@ -26,5 +37,13 @@
     <PackageReference Include="BitMagic.X16Emulator" Version="$(BitMagicPackageVersion)" />
     <PackageReference Include="BitMagic.TemplateEngine.Compiler" Version="$(BitMagicPackageVersion)" />
   </ItemGroup>
+
+  <!-- the emulator is only for x64 Windows and Linux, so leave out the SDL and GLFW for everything else -->
+  <Target Name="RemoveOtherPlatforms" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <_OtherPlatform Include="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.AssetType)' == 'native' and '%(ResolvedFileToPublish.RuntimeIdentifier)' != '' and '%(ResolvedFileToPublish.RuntimeIdentifier)' != 'win-x64' and '%(ResolvedFileToPublish.RuntimeIdentifier)' != 'linux-x64'" />
+      <ResolvedFileToPublish Remove="@(_OtherPlatform)" />
+    </ItemGroup>
+  </Target>
 
 </Project>

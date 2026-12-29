@@ -1,0 +1,33 @@
+; A small project for checking an installed bmca65 works: it needs the C# templates, BitMagic's own library (BM) and
+; the emulator's native DLLs, which all have to be in the package.
+import BM="BM.bmasm";
+
+!segment ZP, $22
+!segment Bss, $0400
+
+.segment ZP
+    .padvar ushort pointer
+.endsegment
+
+.segment Bss
+    .padvar byte count
+.endsegment
+
+.segment Code, $2000, _, SMOKE.BIN
+
+; .A = which square to look up, 0 to 15. Returns it in .A
+.proc square
+    tax
+    inc count
+    lda #<squares
+    sta pointer
+    lda #>squares
+    sta pointer + 1
+    lda squares, x
+    rts
+.endproc
+
+.squares:
+    BM.Bytes(Enumerable.Range(0, 16).Select(i => i * i));
+
+.endsegment

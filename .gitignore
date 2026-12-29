@@ -20,3 +20,7 @@ vscode/tool/
 *.lbl
 *.prg
 *.PRG
+
+# the smoke test project's output
+tests/smoke/app/
+tests/smoke/smoke.s
